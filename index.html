@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BatchBeacon — Recall-ready lot desk for stores that make what they sell</title>
+<meta name="description" content="One lot code in. Every affected order, the stock to pull, and the recall notice packet out — before the 24-hour clock runs down.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0} :root{--paper:#f4f6f1;--ink:#15211b;--signal:#e4571d;--deep:#0e3b2e;--line:#c9d2c7;--warn:#fff3e8}
+body{background:var(--paper);color:var(--ink);font-family:"Libre Franklin",Arial,sans-serif;overflow-x:hidden}
+.hazard{height:14px;background:repeating-linear-gradient(45deg,var(--signal) 0 18px,var(--ink) 18px 36px)}
+header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 5vw;font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+header a{color:var(--ink)} .brand{font-weight:700}.brand b{color:var(--signal)}
+main{padding:0 5vw 70px;max-width:1440px;margin:auto}
+h1{font-size:clamp(44px,7.2vw,104px);line-height:.92;letter-spacing:-.035em;font-weight:900;max-width:11ch}
+h1 em{color:var(--signal);font-style:normal}
+.lede{font-size:clamp(18px,2vw,24px);line-height:1.45;max-width:62ch;margin:26px 0}
+.sample{display:inline-block;border:1.5px solid var(--ink);padding:7px 12px;font-family:"JetBrains Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.1em;background:#fff}
+.desk{margin-top:38px;border:2px solid var(--ink);background:#fff;box-shadow:10px 10px 0 var(--deep)}
+.deskbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;background:var(--ink);color:#fff;padding:14px 18px;font-family:"JetBrains Mono",monospace;font-size:13px}
+.clock{color:#ffb38f;font-weight:700}
+.lots{display:flex;gap:10px;flex-wrap:wrap;padding:18px;border-bottom:1px solid var(--line)}
+button{font:inherit;cursor:pointer} .lot{border:2px solid var(--ink);background:var(--paper);padding:12px 16px;text-align:left;font-family:"JetBrains Mono",monospace}
+.lot small{display:block;font-family:"Libre Franklin";margin-top:4px;color:#4b5a50}
+.lot[aria-pressed="true"]{background:var(--signal);color:#fff;border-color:var(--signal)} .lot[aria-pressed="true"] small{color:#ffe2d2}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:0}
+.panel{padding:22px} .panel+.panel{border-left:1px solid var(--line)}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.14em;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.stat{border:1px solid var(--line);padding:16px;background:var(--paper)} .stat b{font-size:38px;display:block;line-height:1} .stat span{font-size:13px;color:#4b5a50}
+table{width:100%;border-collapse:collapse;font-size:15px} th,td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:left} th{font-family:"JetBrains Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+.tag{font-family:"JetBrains Mono",monospace;font-size:11px;padding:3px 8px;border:1px solid var(--ink);white-space:nowrap}.tag.hot{background:var(--warn);border-color:var(--signal);color:#9c3508}
+.notice{background:var(--warn);border:1.5px solid var(--signal);padding:18px;line-height:1.55;font-size:15px}
+.notice h3{font-size:20px;margin-bottom:10px}
+.check{list-style:none;margin-top:18px}.check li{padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.check input{width:20px;height:20px;accent-color:var(--deep);flex:none}
+.progress{height:10px;background:#e2e8df;margin-top:14px}.progress i{display:block;height:100%;background:var(--deep);width:0;transition:width .3s}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:54px 0}
+.step{border-top:4px solid var(--ink);padding-top:16px}.step b{font-family:"JetBrains Mono",monospace;color:var(--signal)} .step h3{margin:8px 0}.step p{line-height:1.5;color:#3d4c42}
+.price{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{border:2px solid var(--ink);padding:24px;background:#fff}.card.mid{background:var(--deep);color:#fff}.card b{font-size:42px}.card p{line-height:1.5;margin:12px 0 20px}
+.cta{display:inline-block;background:var(--signal);color:#fff;text-decoration:none;font-weight:700;padding:15px 22px}
+.card .cta{background:var(--ink)} .card.mid .cta{background:var(--signal)}
+.fine{font-size:14px;line-height:1.6;color:#4b5a50;margin-top:28px;max-width:85ch}
+footer{padding:26px 5vw;border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:"JetBrains Mono",monospace;font-size:12px}
+@media(max-width:820px){.grid,.steps,.price{grid-template-columns:1fr}.panel+.panel{border-left:0;border-top:1px solid var(--line)}.stats{grid-template-columns:1fr 1fr 1fr}.stat b{font-size:28px}main{padding:0 20px 50px}header{padding:18px 20px}table{font-size:13px}}
+</style></head><body>
+<div class="hazard"></div>
+<header><span class="brand">BATCH<b>BEACON</b></span><span>Lot desk · Food / supplements / skincare</span><a href="https://zulfiqarali.tech">Portfolio ↗</a></header>
+<main>
+<p class="sample">Working demo · Sample store data, labelled</p>
+<h1>One lot code in. <em>Every buyer found.</em></h1>
+<p class="lede">When a batch goes wrong, Shopify counts units — it does not tell you which customers received that lot. BatchBeacon connects supplier lot → production batch → order, so a recall starts with a list, not a panic search through spreadsheets.</p>
+
+<section class="desk" aria-label="Interactive recall desk demo">
+<div class="deskbar"><span>RECALL DESK — PICK A LOT</span><span class="clock" id="clock">24:00:00 records clock</span></div>
+<div class="lots" id="lots"></div>
+<div class="grid">
+<div class="panel"><h2>Blast radius</h2>
+<div class="stats"><div class="stat"><b id="sOrders">–</b><span>orders to notify directly</span></div><div class="stat"><b id="sUnits">–</b><span>units already shipped</span></div><div class="stat"><b id="sStock">–</b><span>units to pull from sale</span></div></div>
+<table><thead><tr><th>Order</th><th>Buyer</th><th>Units</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+<div class="panel"><h2>Notice packet, drafted from the lot</h2>
+<div class="notice"><h3>Product safety recall</h3><p id="notice"></p></div>
+<ul class="check" id="check"></ul>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div><p class="fine" id="done"></p>
+</div></div></section>
+
+<section class="steps">
+<div class="step"><b>01 RECEIVE</b><h3>Log the supplier lot</h3><p>Lot number, expiry, supplier and certificate at the door — typed or scanned from the pack barcode.</p></div>
+<div class="step"><b>02 MAKE</b><h3>Link batch to recipe</h3><p>Each production run records which supplier lots went in, so one bad ingredient maps to exact finished batches.</p></div>
+<div class="step"><b>03 SHIP</b><h3>Oldest expiry first</h3><p>Orders draw from the soonest-expiring batch (FEFO), and every fulfilled order keeps its batch number.</p></div>
+<div class="step"><b>04 RECALL</b><h3>List, pull, notify</h3><p>One lot code returns affected buyers, unsold stock to block, and a notice draft with remedy choices.</p></div>
+</section>
+
+<h2>Fixed-price setup, by a developer — not another app subscription to configure alone</h2>
+<section class="price">
+<div class="card"><h3>Recall-readiness audit</h3><b>$250</b><p>We trace one real lot through your store and records, find where the chain breaks, and hand you the fix list. Credited toward the build.</p><a class="cta" href="mailto:hello.zulfiqarali@outlook.com?subject=BatchBeacon%20audit">Start with the audit</a></div>
+<div class="card mid"><h3>Lot desk build</h3><b>from $900</b><p>Lot receiving, batch-to-order linking, expiry alerts, recall list export and notice templates, fitted to your store and your packing routine.</p><a class="cta" href="mailto:hello.zulfiqarali@outlook.com?subject=BatchBeacon%20build">Book the build</a></div>
+<div class="card"><h3>Monthly drill</h3><b>$95/mo</b><p>One mock recall a month: pick a lot, time the list, check the notice packet, fix what slowed you down. Proof you can show a retailer or insurer.</p><a class="cta" href="mailto:hello.zulfiqarali@outlook.com?subject=BatchBeacon%20drill">Add the drill</a></div>
+</section>
+<p class="fine">Why now: US food traceability rules (FSMA 204) require lot-level records that can be handed over within 24 hours of a request during an outbreak or recall, with enforcement expected from 20 July 2028 — and large retailers already ask suppliers for lot data today. In the EU, product-safety rules require identifiable buyers of a recalled product to be notified directly and without undue delay. BatchBeacon is record-keeping and notification tooling, not legal advice and not a compliance guarantee. If you sell only shelf-stable goods with no batch risk, you honestly may not need this — ask and I will say so.</p>
+</main>
+<footer><span>BatchBeacon — concept demo by Zulfiqar Ali</span><a href="https://zulfiqarali.tech">zulfiqarali.tech</a></footer>
+<script>
+const lots=[
+{id:"ALM-2609",product:"Almond Butter 340g",issue:"undeclared peanut traces found in one supplier lot",stock:214,orders:[["#10482","M. Carter",2,"Delivered"],["#10491","J. Nguyen",1,"Delivered"],["#10503","R. Alvarez",4,"In transit"],["#10517","S. Okafor",2,"Delivered"],["#10529","L. Fischer",6,"Wholesale"]]},
+{id:"SKN-1140",product:"Vitamin C Serum 30ml",issue:"preservative level below specification in one filling run",stock:96,orders:[["#20814","A. Rahman",1,"Delivered"],["#20822","K. Doyle",2,"Delivered"],["#20837","P. Martin",1,"In transit"],["#20845","T. Hughes",3,"Delivered"]]},
+{id:"PRO-0771",product:"Whey Protein 900g",issue:"label printed without the milk allergen statement",stock:341,orders:[["#31190","D. Smith",1,"Delivered"],["#31204","H. Kim",2,"Delivered"],["#31211","F. Rossi",1,"Returned"],["#31226","B. Novak",8,"Wholesale"],["#31240","E. Grant",1,"In transit"],["#31255","N. Patel",2,"Delivered"]]}];
+const checks=["Block unsold stock of this lot everywhere it is listed","Export the buyer list and send direct notice","File the dated record: lot, orders, stock pulled","Send the authority / retailer packet if your rules require it","Offer remedy choice: replacement or refund, free return"];
+const lotsEl=document.getElementById('lots'),rows=document.getElementById('rows'),checkEl=document.getElementById('check');
+let current=0;
+lots.forEach((l,i)=>{const b=document.createElement('button');b.className='lot';b.setAttribute('aria-pressed',i===0);b.innerHTML=l.id+'<small>'+l.product+'</small>';b.onclick=()=>{current=i;render()};lotsEl.appendChild(b)});
+function render(){const l=lots[current];
+[...lotsEl.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===current));
+const shipped=l.orders.reduce((a,o)=>a+o[2],0);
+document.getElementById('sOrders').textContent=l.orders.length;
+document.getElementById('sUnits').textContent=shipped;
+document.getElementById('sStock').textContent=l.stock;
+rows.innerHTML=l.orders.map(o=>'<tr><td>'+o[0]+'</td><td>'+o[1]+'</td><td>'+o[2]+'</td><td><span class="tag '+(o[3]==='In transit'?'hot':'')+'">'+o[3]+'</span></td></tr>').join('');
+document.getElementById('notice').textContent='We are recalling '+l.product+', lot '+l.id+', because of '+l.issue+'. Please stop using this lot. Reply to this notice to choose a free replacement or a full refund, with free return. The lot code is printed on the base of the pack.';
+checkEl.innerHTML=checks.map((c,i)=>'<li><input type="checkbox" id="c'+i+'"><label for="c'+i+'">'+c+'</label></li>').join('');
+checkEl.querySelectorAll('input').forEach(x=>x.onchange=progress);progress();}
+function progress(){const all=[...checkEl.querySelectorAll('input')];const n=all.filter(x=>x.checked).length;
+document.getElementById('bar').style.width=(n/all.length*100)+'%';
+document.getElementById('done').textContent=n+' of '+all.length+' recall steps checked for lot '+lots[current].id+'.';}
+let secs=24*3600;setInterval(()=>{secs=Math.max(0,secs-1);const h=String(Math.floor(secs/3600)).padStart(2,'0'),m=String(Math.floor(secs%3600/60)).padStart(2,'0'),s=String(secs%60).padStart(2,'0');document.getElementById('clock').textContent=h+':'+m+':'+s+' records clock'},1000);
+render();
+</script></body></html>
